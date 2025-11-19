@@ -1,0 +1,19 @@
+.form-label {
+  font-weight: 500;
+}
+
+.card {
+  border: none;
+}
+
+.invalid-feedback {
+  display: block;
+}
+
+.form-text {
+  font-size: 0.875rem;
+}
+
+.btn {
+  min-width: 120px;
+}

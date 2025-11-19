@@ -1,0 +1,119 @@
+<div class="container mt-4" *ngIf="Jugador">
+  <!-- Header con navegación -->
+  <div class="row p-2 mb-3 rounded">
+    <div class="col-10">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb bg-transparent p-0 mb-0">
+          <li class="breadcrumb-item">
+            <a routerLink="/jugadores">Jugadores</a>
+          </li>
+          <li class="breadcrumb-item active" aria-current="page">
+            {{ Jugador.nombre }}
+          </li>
+        </ol>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="text-center">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Cargando...</span>
+    </div>
+    <p class="mt-2">Cargando información del jugador...</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="error" class="alert alert-danger alert-dismissible fade show" role="alert">
+    <strong>Error:</strong> {{ error }}
+    <button type="button" class="btn-close" (click)="onClearError()" aria-label="Cerrar" title="Cerrar"></button>
+  </div>
+
+  <!-- Información del jugador -->
+  <div class="row" *ngIf="!loading">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-header d-flex bg-success text-white justify-content-between align-items-center">
+          <h3 class="mb-0">{{ Jugador.nombre }}</h3>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <h5>Información General</h5>
+              <table class="table table-borderless">
+                <tr>
+                  <td><strong>Posición:</strong></td>
+                  <td>
+                    <span class="badge" 
+                          [class]="getBadgeClass(Jugador.posicion)">
+                      {{ Jugador.posicion }}
+                    </span>
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Edad:</strong></td>
+                  <td><span>{{ Jugador.edad }} años</span></td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel lateral con acciones -->
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-header bg-success text-white">
+          <h5 class="mb-0">Acciones</h5>
+        </div>
+        <div class="card-body">
+          <div class="d-grid gap-2">
+            <a [routerLink]="['/jugadores/edit', Jugador.id]" class="btn btn-warning">
+              <i class="fas fa-edit"></i> Editar Jugador
+            </a>
+            <button type="button" class="btn btn-danger" (click)="onDeleteJugador()">
+              <i class="fas fa-trash"></i> Eliminar Jugador
+            </button>
+            <a routerLink="/jugadores" class="btn btn-secondary">
+              <i class="fas fa-arrow-left"></i> Volver a la Lista
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Información del equipo -->
+      <div class="card mt-3">
+        <div class="card-header bg-success text-white">
+          <h6 class="mb-0">Información del Equipo</h6>
+        </div>
+        <div class="card-body">
+          <p class="mb-1"><strong>Equipo:</strong></p>
+          <h3 class="fw-bold">{{ equipoNombre }}</h3>
+          <a [routerLink]="['/equipos', Jugador.equipoId]" 
+             class="btn btn-outline-success btn-sm">
+            <i class="fas fa-external-link-alt"></i> Ver Equipo
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Mensaje si no se encuentra el jugador -->
+<div class="container mt-4" *ngIf="!Jugador && !loading">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card text-center">
+        <div class="card-body">
+          <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+          <h4>Jugador no encontrado</h4>
+          <p class="text-muted">El jugador que buscas no existe o ha sido eliminado.</p>
+          <a routerLink="/jugadores" class="btn btn-primary">
+            <i class="fas fa-arrow-left"></i> Volver a la Lista
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

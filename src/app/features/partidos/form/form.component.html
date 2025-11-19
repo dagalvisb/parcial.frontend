@@ -1,0 +1,196 @@
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+      <!-- Header -->
+      <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item">
+            <a routerLink="/partidos" class="text-decoration-none">
+              <i class="bi bi-arrow-left me-1"></i>Volver a Partidos
+            </a>
+          </li>
+          <li class="breadcrumb-item active" aria-current="page">
+            {{ isEditMode ? 'Editar' : 'Crear' }} Partido
+          </li>
+        </ol>
+      </nav>
+
+      <!-- Card del formulario -->
+      <div class="card shadow">
+        <div class="card-header" [ngClass]="isEditMode ? 'bg-success text-white' : 'bg-success text-white'">
+          <h4 class="mb-0">
+            <i class="bi me-2" [ngClass]="isEditMode ? 'bi-pencil-square' : 'bi-plus-circle'"></i>
+            {{ isEditMode ? 'Editar Partido' : 'Crear Nuevo Partido' }}
+          </h4>
+        </div>
+
+        <div class="card-body">
+          <!-- Loading general -->
+          <div *ngIf="loading" class="text-center py-3">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Cargando...</span>
+            </div>
+            <p class="mt-2 text-muted">
+              {{ isEditMode ? 'Cargando partido...' : 'Guardando partido...' }}
+            </p>
+          </div>
+
+          <!-- Loading equipos -->
+          <div *ngIf="loadingEquipos" class="text-center py-2">
+            <div class="spinner-border spinner-border-sm text-secondary" role="status">
+              <span class="visually-hidden">Cargando equipos...</span>
+            </div>
+            <small class="text-muted ms-2">Cargando lista de equipos...</small>
+          </div>
+
+          <!-- Error -->
+          <div *ngIf="error && !loading" class="alert alert-danger">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <strong>Error:</strong> {{ error }}
+          </div>
+
+          <!-- Formulario -->
+          <form [formGroup]="partidoForm" (ngSubmit)="onSubmit()" *ngIf="!loading && !loadingEquipos">
+            <div class="row g-3">
+              <!-- Fecha y Hora -->
+              <div class="col-12">
+                <label for="fecha" class="form-label">
+                  <i class="bi bi-calendar-event me-1"></i>Fecha y Hora del Partido
+                </label>
+                <input
+                  type="datetime-local"
+                  id="fecha"
+                  class="form-control"
+                  formControlName="fecha"
+                  [class.is-invalid]="isFieldInvalid('fecha')"
+                >
+                <div *ngIf="isFieldInvalid('fecha')" class="invalid-feedback">
+                  {{ getFieldError('fecha') }}
+                </div>
+              </div>
+
+              <!-- Equipo Local -->
+              <div class="col-md-6">
+                <label for="equipoLocalId" class="form-label">
+                  <i class="bi bi-house me-1"></i>Equipo Local
+                </label>
+                <select
+                  id="equipoLocalId"
+                  class="form-select"
+                  formControlName="equipoLocalId"
+                  [class.is-invalid]="isFieldInvalid('equipoLocalId') || getMismosEquiposError()"
+                >
+                  <option value="">Selecciona un equipo local</option>
+                  <option 
+                    *ngFor="let equipo of equipos" 
+                    [value]="equipo.id"
+                    [disabled]="isEquipoDisabled(equipo.id, 'equipoLocalId')"
+                  >
+                    {{ equipo.nombre }}
+                  </option>
+                </select>
+                <div *ngIf="isFieldInvalid('equipoLocalId')" class="invalid-feedback">
+                  {{ getFieldError('equipoLocalId') }}
+                </div>
+              </div>
+
+              <!-- Equipo Visitante -->
+              <div class="col-md-6">
+                <label for="equipoVisitanteId" class="form-label">
+                  <i class="bi bi-airplane me-1"></i>Equipo Visitante
+                </label>
+                <select
+                  id="equipoVisitanteId"
+                  class="form-select"
+                  formControlName="equipoVisitanteId"
+                  [class.is-invalid]="isFieldInvalid('equipoVisitanteId') || getMismosEquiposError()"
+                >
+                  <option value="">Selecciona un equipo visitante</option>
+                  <option 
+                    *ngFor="let equipo of equipos" 
+                    [value]="equipo.id"
+                    [disabled]="isEquipoDisabled(equipo.id, 'equipoVisitanteId')"
+                  >
+                    {{ equipo.nombre }}
+                  </option>
+                </select>
+                <div *ngIf="isFieldInvalid('equipoVisitanteId')" class="invalid-feedback">
+                  {{ getFieldError('equipoVisitanteId') }}
+                </div>
+              </div>
+
+              <!-- Error de equipos iguales -->
+              <div *ngIf="getMismosEquiposError()" class="col-12">
+                <div class="alert alert-warning py-2">
+                  <i class="bi bi-exclamation-triangle me-2"></i>
+                  Los equipos local y visitante no pueden ser el mismo.
+                </div>
+              </div>
+
+              <!-- Marcador -->
+              <div class="col-12">
+                <h6 class="border-bottom pb-2 mt-4">
+                  <i class="bi bi-scoreboard me-2"></i>Marcador Final
+                </h6>
+              </div>
+
+              <!-- Goles Local -->
+              <div class="col-md-6">
+                <label for="golesLocal" class="form-label">Goles Equipo Local</label>
+                <input
+                  type="number"
+                  id="golesLocal"
+                  class="form-control"
+                  formControlName="golesLocal"
+                  min="0"
+                  [class.is-invalid]="isFieldInvalid('golesLocal')"
+                >
+                <div *ngIf="isFieldInvalid('golesLocal')" class="invalid-feedback">
+                  {{ getFieldError('golesLocal') }}
+                </div>
+              </div>
+
+              <!-- Goles Visitante -->
+              <div class="col-md-6">
+                <label for="golesVisitante" class="form-label">Goles Equipo Visitante</label>
+                <input
+                  type="number"
+                  id="golesVisitante"
+                  class="form-control"
+                  formControlName="golesVisitante"
+                  min="0"
+                  [class.is-invalid]="isFieldInvalid('golesVisitante')"
+                >
+                <div *ngIf="isFieldInvalid('golesVisitante')" class="invalid-feedback">
+                  {{ getFieldError('golesVisitante') }}
+                </div>
+              </div>
+
+              <!-- Botones de acción -->
+              <div class="col-12 mt-4">
+                <div class="d-flex gap-2 justify-content-end">
+                  <button
+                    type="button"
+                    class="btn btn-secondary"
+                    routerLink="/partidos"
+                  >
+                    <i class="bi bi-x-circle me-1"></i>Cancelar
+                  </button>
+                  <button
+                    type="submit"
+                    class="btn"
+                    [ngClass]="isEditMode ? 'btn-warning' : 'btn-success'"
+                    [disabled]="loading"
+                  >
+                    <i class="bi me-1" [ngClass]="isEditMode ? 'bi-check-circle' : 'bi-plus-circle'"></i>
+                    {{ isEditMode ? 'Actualizar' : 'Crear' }} Partido
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

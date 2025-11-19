@@ -1,0 +1,20 @@
+.score-display {
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  border-radius: 15px;
+  padding: 1rem;
+  border: 3px solid #dee2e6;
+}
+
+.equipo-info {
+  padding: 1rem;
+}
+
+@media (max-width: 768px) {
+  .display-4 {
+    font-size: 2rem;
+  }
+  
+  .score-display {
+    margin: 1rem 0;
+  }
+}

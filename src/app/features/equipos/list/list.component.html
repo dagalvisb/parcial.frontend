@@ -1,0 +1,74 @@
+<div class="container-fluid mt-4">
+  <!-- Header con botón de crear -->
+  <div class="row mb-4">
+    <div class="col-md-6">
+      <h2 class="mb-0">Equipos Inscritos</h2>
+      <p class="text-muted">Administrador de Equipos</p>
+    </div>
+    <div class="col-md-6 text-end">
+      <a routerLink="/equipos/create" class="btn btn-success">
+        <i class="fas fa-plus"></i> Nuevo Equipo
+      </a>
+    </div>
+  </div>
+
+  <div class="row mb-4">
+    <div class="col-md-6">
+      <div class="input-group">
+        <input
+          type="text"
+          class="form-control"
+          placeholder="Buscar Equipo por nombre o estadio..."
+          [(ngModel)]="searchQuery"
+          (keyup.enter)="onSearch()"
+        />
+        <button class="btn btn-outline-secondary" type="button" (click)="onSearch()">
+          <i class="fas fa-search"></i> Buscar
+        </button>
+        <button class="btn btn-outline-secondary" type="button" (click)="onClearSearch()">
+          <i class="fas fa-times"></i> Limpiar
+        </button>
+      </div>
+    </div>
+    <div class="col-md-6 text-end">
+      <span class="badge bg-success">
+        {{ filteredEquipos.length }} Inscripcion(es) encontrada(s)
+      </span>
+    </div>
+  </div>
+
+    <div class="row">
+    
+    <!-- Usando *ngIf para la condición -->
+    <div *ngIf="filteredEquipos.length === 0; else equiposList" class="mb-3 mb-sm-0">
+        <div class="card text-center p-4">
+            <div class="card-bpdy">
+                <h5 class="card-title">No hay equipos inscritos</h5>
+                <a [routerLink]="['/equipos/create']" class="btn btn-success">Inscribir un equipo</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Template para cuando hay equipos -->
+    <ng-template #equiposList>
+        <div *ngFor="let Equipo of filteredEquipos" class="col-sm-4 mb-3 mb-sm-0">
+            <div class="card m-2">
+                <div class="card-body">
+                    <h4 class="card-title">{{ Equipo.nombre }}</h4>
+                    <p class="card-text">Ciudad: {{ Equipo.ciudad }}</p>
+                    <p class="card-text">Estadio: {{ Equipo.estadio }}</p>
+                    <p class="card-text">Año de fundación: {{ Equipo.fundacion }}</p>
+                    <a [routerLink]="['/equipos', Equipo.id]"
+                    class="btn btn-success m-1"
+                    title="Ver detalles">Jugadores</a>
+                    <a [routerLink]="['/equipos/edit', Equipo.id]"
+                    class="btn btn-warning m-1"
+                    title="Editar">Editar</a>
+                    <a class="btn btn-danger m-1"
+                    (click)="onDeleteEquipo(+Equipo.id)"
+                    title="Eliminar">Eliminar</a>
+                </div>
+            </div>
+        </div>
+    </ng-template>
+</div>

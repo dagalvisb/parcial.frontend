@@ -1,0 +1,110 @@
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-header bg-success">
+          <h4 class="mb-0 text-white">
+            {{ isEditMode ? 'Editar Equipo' : 'Crear Nuevo Equipo' }}
+          </h4>
+        </div>
+        
+        <div class="card-body">
+          <!-- Loading Spinner -->
+          <div *ngIf="loading" class="text-center">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Cargando...</span>
+            </div>
+            <p class="mt-2">Cargando datos del equipo...</p>
+          </div>
+
+          <!-- Error Message -->
+          <div *ngIf="error" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <strong>Error:</strong> {{ error }}
+            <button type="button" class="btn-close" title="Cerrar" aria-label="Cerrar" (click)="onClearError()"></button>
+          </div>
+
+          <form [formGroup]="equipoForm" (ngSubmit)="onSubmit()" *ngIf="!loading">
+            
+            <!-- Campo Nombre -->
+            <div class="mb-3">
+              <label for="nombre" class="form-label">Nombre del Equipo</label>
+              <input 
+                type="text" 
+                class="form-control" 
+                id="nombre"
+                formControlName="nombre"
+                [class.is-invalid]="isFieldInvalid('nombre')"
+                placeholder="Ingrese el nombre del equipo">
+              <div class="invalid-feedback">
+                {{ getFieldError('nombre') }}
+              </div>
+            </div>
+
+            <!-- Campo Ciudad -->
+            <div class="mb-3">
+              <label for="ciudad" class="form-label">Ciudad</label>
+              <input 
+                type="text" 
+                class="form-control" 
+                id="ciudad"
+                formControlName="ciudad"
+                [class.is-invalid]="isFieldInvalid('ciudad')"
+                placeholder="Ingrese la ciudad">
+              <div class="invalid-feedback">
+                {{ getFieldError('ciudad') }}
+              </div>
+            </div>
+
+            <!-- Campo Estadio -->
+            <div class="mb-3">
+              <label for="estadio" class="form-label">Estadio</label>
+              <input 
+                type="text" 
+                class="form-control" 
+                id="estadio"
+                formControlName="estadio"
+                [class.is-invalid]="isFieldInvalid('estadio')"
+                placeholder="Ingrese el nombre del estadio">
+              <div class="invalid-feedback">
+                {{ getFieldError('estadio') }}
+              </div>
+            </div>
+
+            <!-- Campo Fundación -->
+            <div class="mb-3">
+              <label for="fundacion" class="form-label">Año de Fundación</label>
+              <input 
+                type="number" 
+                class="form-control" 
+                id="fundacion"
+                formControlName="fundacion"
+                [class.is-invalid]="isFieldInvalid('fundacion')"
+                placeholder="Ingrese el año de fundación"
+                min="1800"
+                max="2024">
+              <div class="invalid-feedback">
+                {{ getFieldError('fundacion') }}
+              </div>
+            </div>
+
+            <!-- Botones -->
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+              <button type="button" class="btn btn-secondary me-md-2" (click)="onCancel()">
+                Cancelar
+              </button>
+              <button 
+                type="submit" 
+                class="btn"
+                [class.btn-success]="!isEditMode"
+                [class.btn-warning]="isEditMode"
+                [disabled]="equipoForm.invalid || loading">
+                {{ loading ? 'Guardando...' : (isEditMode ? 'Actualizar' : 'Guardar') }} Equipo
+              </button>
+            </div>
+
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
